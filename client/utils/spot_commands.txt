@@ -1,0 +1,17 @@
+sit down
+get up
+wiggle
+dance
+jump
+run
+walk
+turn left
+turn right
+bow
+spin
+wave
+crawl
+stretch
+lay down
+stop
+look around

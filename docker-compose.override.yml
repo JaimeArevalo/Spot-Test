@@ -1,0 +1,12 @@
+services:
+  gui:
+    # Production override: mounts nginx config with SSL enabled
+    # and mounts Let's Encrypt certificates from the host.
+    # Exposes ports 80 (HTTP) and 443 (HTTPS) for secure and non-secure traffic.
+    volumes:
+      - ./gui/default.conf:/etc/nginx/conf.d/default.conf:ro  
+      - /etc/letsencrypt/live/cpu-spot-demo.duckdns.org:/etc/letsencrypt/live/cpu-spot-demo.duckdns.org:ro
+      - /etc/letsencrypt/archive/cpu-spot-demo.duckdns.org:/etc/letsencrypt/archive/cpu-spot-demo.duckdns.org:ro
+    ports:
+      - "80:80"
+      - "443:443"

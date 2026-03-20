@@ -1,0 +1,7 @@
+*/env
+*/uploads
+*/models
+ollama/data/*
+
+*.pyc
+*.env

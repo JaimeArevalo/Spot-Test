@@ -1,0 +1,78 @@
+
+services:
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    ports:
+      - "5050:5000"
+    environment:
+      SPOT_SERVER_HOST: server
+      OLLAMA_HOST: ollama:11434
+    depends_on:
+      - server
+      - ollama
+    networks:
+      - spot-net
+    volumes:
+      - ./client:/app/client
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "50051:50051"
+    networks:
+      - spot-net
+    volumes:
+      - ./server:/app/server
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_KEEP_ALIVE=-1
+      - OLLAMA_HOST=0.0.0.0
+      # GPU/CPU Configuration
+      - OLLAMA_GPU_LAYERS=0
+      - OLLAMA_NUM_PARALLEL=3
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - OMP_NUM_THREADS=6
+      - OLLAMA_NUM_THREAD=6
+      - OLLAMA_HOST_MEM_FRACTION=0.7
+      - OLLAMA_LOAD_TIMEOUT=300s
+      - OLLAMA_REQUEST_TIMEOUT=300s
+      - OLLAMA_FLASH_ATTENTION=0
+      - OLLAMA_LOW_VRAM=1
+      - OLLAMA_KEEP_ALIVE=-1
+      # Additional optimizations
+      - MALLOC_ARENA_MAX=2
+      - OMP_PROC_BIND=close
+      - GOMP_CPU_AFFINITY=0-5
+    volumes:
+      - ./ollama/data:/root/.ollama
+      - ./ollama/ollama-init.sh:/ollama-init.sh
+    networks:
+      - spot-net
+    entrypoint: ["/bin/bash", "ollama-init.sh"]
+    restart: unless-stopped
+
+  gui:
+    image: nginx:alpine
+    volumes:
+      - ./gui:/usr/share/nginx/html:ro
+      - ./gui/default.local.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+    networks:
+      - spot-net
+
+volumes:
+  ollama_data:
+    driver: local
+    
+networks:
+  spot-net:
+    driver: bridge

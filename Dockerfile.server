@@ -1,0 +1,17 @@
+FROM felixsuarez/veolia-server-base:latest
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.server.txt ./requirements.txt
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 50051
+
+CMD ["python", "server/command_executor_service.py", "--host-ip", "0.0.0.0"]
+
+
+
